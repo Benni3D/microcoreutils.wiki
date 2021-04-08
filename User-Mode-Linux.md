@@ -64,7 +64,7 @@ chmod 1777 ubda/tmp
 echo 'umlinux' > ubda/etc/hostname
 echo 'root::0:0:root:/root:/bin/sh' > ubda/etc/passwd
 echo 'root::0:root' > ubda/etc/group
-echo 'export PS1="\$USER@\$HOSTNAME:\$PWD \$ "' > /etc/profile
+echo 'export PS1="\$USER@\$HOSTNAME:\$PWD \$ "' > ubda/etc/profile
 ```
 
 ### Building user-mode Linux
