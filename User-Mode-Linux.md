@@ -139,9 +139,7 @@ rm -rf microcoreutils
 ```
 ./linux mem=256M ubda=ubda.img rw
 ```
-2. Stop the operating system<br>
-Currently there is no halt, poweroff and reboot, so we must be creative.<br>
-In another terminal:
+2. Stop the operating system
 ```
-killall linux
+exit 1
 ```
