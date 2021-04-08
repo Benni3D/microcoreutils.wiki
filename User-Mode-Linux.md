@@ -172,8 +172,7 @@ rm -rf microcoreutils
 ./linux mem=256M ubda=ubda.img rw
 ```
 2. Stop the operating system<br>
-Since there is no halt, poweroff and reboot currently, we have to force the OS to crash by exiting from init.
-/bin/init launches /bin/sh as long as it returns 0. If we return with a non-zero exit status, init exits, which results in the kernel panic "not syncing: Attempted to kill init!"
+Since there is no halt, poweroff and reboot currently, we have to manually exit the shell with:
 ```
 exit 1
 ```
