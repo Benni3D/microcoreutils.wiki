@@ -1,9 +1,45 @@
 **NOTE: As of 2021-04-08 there is no shell implemented. Therefore it is required to install a 3rd-party shell (like dash). Please note that binaries, that are not statically build require additional libraries to be included in the final rootfs.**
 
 ### What is user-mode Linux?
-User-mode Linux is a port of Linux to Linux.<br>
-In other words, it is a binary executable that instead of a kernel binary.<br>
-It runs as a standard executable on top of a running Linux instance.
+User-mode Linux is a port of Linux to Linux.
+In other words, it is a binary executable instead of a kernel that runs on hardware.
+User-mode Linux runs as a standard executable on top of a running Linux instance.
+Just imagine Linux running in a virtual machine on a Linux computer, just without the virtual machine.
+
+### Creating a virtual drive and arootfs
+1. Create and format the virtual drive
+```
+dd if=/dev/zero of=ubda.img bs=1M count=512
+mkfs.ext4 ubda.img
+```
+2. Mount the virtual drive
+```
+mkdir ubda
+sudo mount ubda.img ubda
+```
+3. Change the ownership of the virtual drive
+```
+sudo chown $USER ubda
+```
+4. Create a basic filesystem-layout
+```
+mkdir -p ubda/{proc,sys,dev,boot,etc,tmp,home,root,bin}
+mkdir -p ubda/lib/modules
+mkdir -p ubda/var/{log,lock,cache}
+mkdir -p ubda/usr{,/local}/{bin,lib,share,libexec,include}
+ln -sf bin ubda/sbin
+ln -sf bin ubda/usr/sbin
+ln -sf bin ubda/usr/local/sbin
+ln -sf ../tmp ubda/var/tmp
+ln -sf /proc/self/mounts ubda/etc/mtab
+chmod 1777 ubda/tmp
+```
+5. (Optional) Configuring the operating system
+```
+echo 'umlinux' > ubda/hostname
+echo 'root::0:0:root:/root:/bin/sh' > /etc/passwd
+echo 'root::0:root' > /etc/group
+```
 
 ### Building user-mode Linux
 1. Download, extract the Linux kernel from [kernel.org](kernel.org) and cd into it.<br>
@@ -24,33 +60,11 @@ make ARCH=um menuconfig
 ```
 make ARCH=um -j$(nproc)
 ```
-5. Copy the kernel
+5. Installing the kernel
 ```
+make INSTALL_MOD_PATH="$PWD/../ubda" modules_install
 cp linux ../linux
 cd ..
-```
-
-### Creating a virtual drive and arootfs
-1. Create and format the virtual drive
-```
-dd if=/dev/zero of=ubda.img bs=1M count=512
-mkfs.ext4 ubda.img
-```
-2. Mount the virtual drive
-```
-mkdir ubda
-sudo mount ubda.img ubda
-```
-3. Create a basic filesystem-layout
-```
-mkdir -p ubda/{proc,sys,dev,boot,etc,tmp,home,root,bin,lib}
-mkdir -p ubda/var/{log,lock,cache}
-mkdir -p ubda/usr{,/local}/{bin,lib,share,libexec,include}
-ln -sf bin ubda/sbin
-ln -sf bin ubda/usr/sbin
-ln -sf bin ubda/usr/local/sbin
-ln -sf ../tmp ubda/var/tmp
-chmod 1777 ubda/tmp
 ```
 
 ### Building the microcoreutils
@@ -65,7 +79,7 @@ make
 ```
 3. Install microcoreutils
 ```
-make DESTDIR=$PWD/../ubda install
+make DESTDIR="$PWD/../ubda" install
 cd ..
 ```
 
@@ -78,21 +92,30 @@ cd dash-0.5.11.3
 ```
 2. Configure and build dash
 ```
+./autogen.sh
 ./configure --prefix=/ --datarootdir=/usr/share --enable-static --enable-silent-rules
 make -j$(nproc)
 ```
 3. Install dash
 ```
-make DESTDIR=$PWD/../rootfs install
+make DESTDIR="$PWD/../ubda" install
 cd ..
+```
+4. Link sh to dash
+```
+ln -sf dash ubda/bin/sh
 ```
 
 ### Preparing and unmounting the virtual drive
-1. Change ownership of the virtual drive
+1. (Optional) Stripping the binaries
+```
+strip ubda/bin/*
+```
+2. Change ownership of the virtual drive
 ```
 sudo chown -R root:root ubda
 ```
-2. Umount the virtual drive
+3. Umount the virtual drive
 ```
 sudo umount ubda.img
 ```
