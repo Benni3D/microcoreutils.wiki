@@ -37,8 +37,8 @@ chmod 1777 ubda/tmp
 5. (Optional) Configuring the operating system
 ```
 echo 'umlinux' > ubda/hostname
-echo 'root::0:0:root:/root:/bin/sh' > /etc/passwd
-echo 'root::0:root' > /etc/group
+echo 'root::0:0:root:/root:/bin/sh' > ubda/etc/passwd
+echo 'root::0:root' > ubda/etc/group
 ```
 
 ### Building user-mode Linux
