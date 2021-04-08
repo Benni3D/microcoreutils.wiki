@@ -1,10 +1,35 @@
 **NOTE: As of 2021-04-08 there is no shell implemented. Therefore it is required to install a 3rd-party shell (like dash). Please note that binaries, that are not statically build require additional libraries to be included in the final rootfs.**
 
-### What is user-mode Linux?
+## What is user-mode Linux?
 User-mode Linux is a port of Linux to Linux.
 In other words, it is a binary executable instead of a kernel that runs on hardware.
 User-mode Linux runs as a standard executable on top of a running Linux instance.
 Just imagine Linux running in a virtual machine on a Linux computer, just without the virtual machine.
+
+## Installing the Dependencies (as root)
+### Dependency List
+- binutils
+- gcc (GNU C compiler)
+- make
+- autoconf
+- automake
+
+### Debian/Ubuntu/Linux Mint
+```
+apt-get update
+apt-get install build-essential
+```
+
+### Arch Linux/Manjaro
+```
+pacman -Syu
+pacman -S base-devel
+```
+
+### Gentoo
+Always pre-installed.
+
+## Creating a user-mode Linux
 
 ### Creating a virtual drive and arootfs
 1. Create and format the virtual drive
@@ -48,21 +73,25 @@ wget https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.11.12.tar.xz
 tar -xf linux-5.11.12.tar.xz
 cd linux-5.11.12
 ```
-2. Configure a default kernel.<br>
+2. Download the pre-configured kernel configuration
 ```
-make ARCH=um defconfig
+wget -O .config https://raw.githubusercontent.com/Benni3D/microcoreutils/master/kconfig
 ```
-3. (Optional) Configure the kernel to your liking.<br>
+3. (Optional) Configure the kernel to your liking
 ```
 make ARCH=um menuconfig
 ```
-4. Build the kernel.<br>
+4. Build the kernel.
 ```
 make ARCH=um -j$(nproc)
 ```
-5. Installing the kernel
+5. (Optional) Installing the kernel modules<br>
+If you selected Loadable Module support:
 ```
 make INSTALL_MOD_PATH="$PWD/../ubda" modules_install
+```
+6. Installing the kernel
+```
 cp linux ../linux
 cd ..
 ```
@@ -141,7 +170,9 @@ rm -rf microcoreutils
 ```
 ./linux mem=256M ubda=ubda.img rw
 ```
-2. Stop the operating system
+2. Stop the operating system<br>
+Since there is no halt, poweroff and reboot currently, we have to force the OS to crash by exiting from init.
+/bin/init launches /bin/sh as long as it returns 0. If we return with a non-zero exit status, init exits, which results in the kernel panic "not syncing: Attempted to kill init!"
 ```
 exit 1
 ```
