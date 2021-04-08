@@ -36,7 +36,7 @@ chmod 1777 ubda/tmp
 ```
 5. (Optional) Configuring the operating system
 ```
-echo 'umlinux' > ubda/hostname
+echo 'umlinux' > ubda/etc/hostname
 echo 'root::0:0:root:/root:/bin/sh' > ubda/etc/passwd
 echo 'root::0:root' > ubda/etc/group
 ```
@@ -81,6 +81,8 @@ make
 ```
 make DESTDIR="$PWD/../ubda" install
 cd ..
+mv ubda/share/* ubda/usr/share
+rmdir ubda/share
 ```
 
 ### Building dash (the shell)
