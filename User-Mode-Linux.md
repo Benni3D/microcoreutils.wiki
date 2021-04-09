@@ -13,21 +13,26 @@ Just imagine Linux running in a virtual machine on a Linux computer, just withou
 - make
 - autoconf
 - automake
+- wget
+- git
 
 ### Debian/Ubuntu/Linux Mint
 ```
 apt-get update
-apt-get install build-essential
+apt-get install build-essential wget git
 ```
 
 ### Arch Linux/Manjaro
 ```
 pacman -Syu
-pacman -S base-devel
+pacman -S base-devel wget git
 ```
 
 ### Gentoo
-Always pre-installed.
+```
+echo "sys-libs/glibc static-libs" >> /etc/portage/package.use/custom
+emerge glibc gcc wget git
+```
 
 ## Creating a user-mode Linux
 
