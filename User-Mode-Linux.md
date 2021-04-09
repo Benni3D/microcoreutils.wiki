@@ -65,6 +65,7 @@ echo 'umlinux' > ubda/etc/hostname
 echo 'root::0:0:root:/root:/bin/sh' > ubda/etc/passwd
 echo 'root::0:root' > ubda/etc/group
 echo 'export PS1="\$USER@\$HOSTNAME:\$PWD \$ "' > ubda/etc/profile
+echo "alias ls='ls -p'" >> ubda/etc/profile
 ```
 
 ### Building user-mode Linux
@@ -105,14 +106,12 @@ cd microcoreutils
 ```
 2. Build microcoreutils
 ```
-make
+CFLAGS=-static make -j$(nproc)
 ```
 3. Install microcoreutils
 ```
-make DESTDIR="$PWD/../ubda" install
+make DESTDIR="$PWD/../ubda" MANDIR="$PWD/../ubda/usr/share/man/man1" install
 cd ..
-mv ubda/share/* ubda/usr/share
-rmdir ubda/share
 ```
 
 ### Building dash (the shell)
