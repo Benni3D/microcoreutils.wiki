@@ -35,6 +35,8 @@ emerge glibc gcc wget git
 ```
 
 ## Creating a user-mode Linux
+This guide shows how to create a simple operating system based on the Linux kernel.<br>
+The default editor is ```ed``` and the default shell is ```dash```.
 
 ### Creating a virtual drive and arootfs
 1. Create and format the virtual drive
