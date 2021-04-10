@@ -175,7 +175,7 @@ rm -rf microcoreutils
 ### Starting user-mode Linux
 1. Start the newly created operating system
 ```
-./linux mem=256M ubda=ubda.img rw
+./linux mem=16M ubda=ubda.img rw
 ```
 2. Stop the operating system
 ```
