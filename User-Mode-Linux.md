@@ -70,9 +70,13 @@ chmod 1777 ubda/tmp
 ```
 echo 'umlinux' > ubda/etc/hostname
 echo 'root::0:0:root:/root:/bin/sh' > ubda/etc/passwd
-echo 'root::0:root' > ubda/etc/group
-echo 'export PS1="\$USER@\$HOSTNAME:\$PWD \$ "' > ubda/etc/profile
-echo "alias ls='ls -p'" >> ubda/etc/profile
+echo 'root::0:' > ubda/etc/group
+echo 'export HOSTNAME="$(uname -n)"' > ubda/etc/profile
+echo 'export PS1="\$USER@\$HOSTNAME:\$PWD \$ "' >> ubda/etc/profile
+echo 'export PWD="$HOME"' >> ubda/etc/profile
+echo 'alias ls="ls -p"' >> ubda/etc/profile
+touch ubda/etc/shadow
+chmod 600 ubda/etc/shadow
 ```
 
 ### Building user-mode Linux
@@ -117,7 +121,7 @@ CFLAGS=-static make -j$(nproc)
 ```
 3. Install microcoreutils
 ```
-make DESTDIR="$PWD/../ubda" MANDIR="$PWD/../ubda/usr/share/man/man1" install
+make DESTDIR="$PWD/../ubda" DATADIR="usr/share" install
 cd ..
 ```
 
@@ -177,7 +181,11 @@ rm -rf microcoreutils
 ```
 ./linux mem=16M ubda=ubda.img rw
 ```
-2. Stop the operating system
+2. Login with root
+```
+umlinux login: root
+```
+3. Stop the operating system
 ```
 halt
 ```
