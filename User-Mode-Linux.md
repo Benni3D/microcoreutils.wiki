@@ -82,9 +82,9 @@ chmod 600 ubda/etc/shadow
 ### Building user-mode Linux
 1. Download, extract the Linux kernel from [kernel.org](kernel.org) and cd into it.<br>
 ```
-wget https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.11.12.tar.xz
-tar -xf linux-5.11.12.tar.xz
-cd linux-5.11.12
+wget https://cdn.kernel.org/pub/linux/kernel/v5.x/linux-5.11.13.tar.xz
+tar -xf linux-5.11.13.tar.xz
+cd linux-5.11.13
 ```
 2. Download the pre-configured kernel configuration
 ```
@@ -109,6 +109,80 @@ cp linux ../linux
 cd ..
 ```
 
+### Creating a target tool-chain
+It is recommended to install a x86_64-linux-musl toolchain, or else login and other umight not work correctly. 
+1. Download binutils, gcc, musl
+```
+wget https://ftp.gnu.org/gnu/binutils/binutils-2.36.1.tar.xz
+wget https://ftp.gnu.org/gnu/gcc/gcc-10.3.0/gcc-10.3.0.tar.xz
+wget https://musl.libc.org/releases/musl-1.2.2.tar.gz
+```
+2. Extract
+```
+tar -xf binutils-2.36.1.tar.xz
+tar -xf gcc-10.3.0.tar.xz
+tar -xf musl-1.2.2.tar.gz
+```
+3. Build and install binutils
+```
+mkdir binutils-2.36.1/build
+cd binutils-2.36.1/build
+../configure --prefix=/usr/local --target=x86_64-linux-musl --disable-nls --disable-multilib --with-system-zlib
+make -j$(nproc)
+sudo make install
+cd ../..
+```
+4. Install kernel-headers
+```
+cd linux-5.11.13
+make clean
+sudo make ARCH=x86 INSTALL_HDR_PATH=/usr/local/x86_64-linux-musl headers_install
+cd ..
+```
+5. Build C compiler
+```
+mkdir gcc-10.3.0/build
+cd gcc-10.3.0
+./contrib/download_prerequisites
+cd build
+../configure --prefix=/usr/local --target=x86_64-linux-musl --disable-nls --disable-multilib --with-system-zlib --enable-languages=c
+make -j$(nproc) all-gcc
+sudo make install-gcc
+cd ../..
+```
+6. Install C Headers and Startup files
+```
+cd musl-1.2.2
+./configure --prefix=/usr/local/x86_64-linux-musl --build=$MACHTYPE --target=x86_64-linux-musl --enable-static
+sudo make install-headers
+sudo rm -rf lib obj
+make lib/crt1.o lib/crti.o lib/crtn.o
+sudo install lib/crt1.o lib/crti.o lib/crtn.o /usr/local/x86_64-linux-musl/lib
+sudo x86_64-linux-musl-gcc -nostdlib -nostartfiles -shared -x c /dev/null -o /usr/local/x86_64-linux-musl/lib/libc.so
+cd ..
+```
+7. Build and install Compiler Support Library
+```
+cd gcc-10.3.0/build
+make -j$(nproc) all-target-libgcc
+sudo make install-target-libgcc
+cd ../..
+```
+8. Build and install C library
+```
+cd musl-1.2.2
+make -j$(nproc)
+sudo make install
+cd ..
+```
+9. Build additional gcc libraries
+```
+cd gcc-10.3.0/build
+make -j$(nproc)
+sudo make install
+cd ../..
+```
+
 ### Building the microcoreutils
 1. Clone this repository and cd into it
 ```
@@ -117,7 +191,7 @@ cd microcoreutils
 ```
 2. Build microcoreutils
 ```
-CFLAGS=-static make -j$(nproc)
+CROSS_COMPILE=x86_64-linux-musl- CFLAGS=-static make -j$(nproc)
 ```
 3. Install microcoreutils
 ```
@@ -135,7 +209,7 @@ cd dash-0.5.11.3
 2. Configure and build dash
 ```
 ./autogen.sh
-./configure --prefix=/ --datarootdir=/usr/share --enable-static --enable-silent-rules
+CC=x86_64-linux-musl-gcc ./configure --prefix=/ --datarootdir=/usr/share --enable-static --enable-silent-rules
 make -j$(nproc)
 ```
 3. Install dash
@@ -163,15 +237,19 @@ sudo umount ubda.img
 ```
 
 ### Cleaning up (Optional)
-1. Delete the Linux kernel source code
+1. Delete the toolchain source code
+```
+rm -rf musl-* gcc-* binutils-*
+```
+2. Delete the Linux kernel source code
 ```
 rm -rf linux-*
 ```
-2. Delete the dash source code
+3. Delete the dash source code
 ```
 rm -rf dash*
 ```
-3. Delete the microcoreutils source code
+4. Delete the microcoreutils source code
 ```
 rm -rf microcoreutils
 ```
