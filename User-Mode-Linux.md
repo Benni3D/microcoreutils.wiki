@@ -191,6 +191,7 @@ cd microcoreutils
 ```
 2. Build microcoreutils
 ```
+./autogen.sh
 CFLAGS=-static ./configure --host=x86_64-linux-musl
 make -j$(nproc)
 ```
