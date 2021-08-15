@@ -88,7 +88,7 @@ cd linux-5.11.13
 ```
 2. Download the pre-configured kernel configuration
 ```
-wget -O .config https://raw.githubusercontent.com/Benni3D/microcoreutils/master/kconfig
+wget -O .config https://raw.githubusercontent.com/Benni3D/microcoreutils/master/.wiki/kconfig
 ```
 3. (Optional) Configure the kernel to your liking
 ```
@@ -191,11 +191,12 @@ cd microcoreutils
 ```
 2. Build microcoreutils
 ```
-CROSS_COMPILE=x86_64-linux-musl- CFLAGS=-static make -j$(nproc)
+CFLAGS=-static ./configure --host=x86_64-linux-musl
+make -j$(nproc)
 ```
 3. Install microcoreutils
 ```
-make DESTDIR="$PWD/../ubda" DATADIR="usr/share" install
+make DESTDIR="$PWD/../ubda" install
 cd ..
 ```
 
